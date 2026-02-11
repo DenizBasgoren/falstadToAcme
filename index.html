@@ -25,8 +25,17 @@
             color: palevioletred;
             padding: 10px;
             overflow: scroll;
-            border-top: 1px solid gray;
         }
+
+        #input:hover {
+            color: cyan;
+        }
+
+        #output:hover {
+            color: rgb(224, 23, 90);
+        }
+        
+
         #input::-webkit-scrollbar {
             display: none;
         }
@@ -93,7 +102,7 @@
             all: unset;
             font-family: 'Courier New', Courier, monospace;
             font-size: small;
-            color: cyan;
+            color: rgb(0, 134, 134);
             box-sizing: border-box;
         }
         #shortcuts {
@@ -112,6 +121,9 @@
             margin-right: 20px;
             margin-left: 20px;
             text-align: center;
+        }
+        .errormsg {
+            color: red !important;
         }
     </style>
 </head>
@@ -155,6 +167,7 @@
         let copyfalstad = document.getElementById('copyfalstad')
         let copyacme = document.getElementById('copyacme')
         let linenumbers = document.getElementById('linenumbers')
+        let iframe = document.getElementById('falstad')
 
         copyfalstad.onclick = () => {
             navigator.clipboard.writeText(inpt.value)
@@ -248,6 +261,21 @@
         window.onload = inpt.onscroll = e => {
             linenumbers.scrollTop = inpt.scrollTop
         }
+        inpt.onmouseleave = e => {
+            inpt.blur()
+        }
+        inpt.onmouseenter = e => {
+            inpt.focus()
+        }
+
+        iframe.onmouseleave = e => {
+            iframe.blur()
+        }
+
+        iframe.onmouseenter = e => {
+            iframe.focus()
+        }
+
 
         window.onload = inpt.oninput = e => {
             
@@ -256,6 +284,7 @@
                 updatelineno()
                 parse(inpt.value)
     
+                handleinputwire()
                 namewires()
                 assocwirestounits()
                 assocunitstowires()
@@ -266,6 +295,7 @@
             }
             catch(er) {
                 outpt.innerText = er
+                outpt.classList.add('errormsg')
             }
         }
 
@@ -275,6 +305,7 @@
             maxwireno = -1
             wires = []
             inpt.scrollTop = 0
+            outpt.classList.remove('errormsg')
         }
 
         function updatelineno() {
@@ -325,7 +356,7 @@
             }
 
             v.split('\n').map((line, lineno) => {
-                line = line.split(' ')
+                line = line.trim().split(' ')
                 if (lineno==0) return undefined
 
                 if (line[0] == 'w') {
@@ -338,75 +369,120 @@
                 }
                 else if (line[0] == 'I') {
                     // inv 
+                    let in1 = {x:+line[1], y:+line[2]}
+                    let out = {x:+line[3], y:+line[4]}
                     units.push({
                         type: 'not1',
                         name: `u${++maxunitno}`,
-                        dots: [
-                            {x:+line[1], y:+line[2]},
-                            {x:+line[3], y:+line[4]}
-                        ]
+                        dots: [in1, out]
+                    })
+                    wires.push({
+                        dots: [ {...in1}, {...in1} ]
+                    })
+                    wires.push({
+                        dots: [ {...out}, {...out} ]
                     })
                 }
                 else if (line[0] == '151') { // nand2
+                    let in1 = calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let in2 = calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let out = {x:+line[3], y:+line[4]}
                     units.push({
                         type: 'nand2',
                         name: `u${++maxunitno}`,
-                        dots: [
-                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            {x:+line[3], y:+line[4]}
-                        ]
+                        dots: [in1, in2, out]
+                    })
+                    wires.push({
+                        dots: [ {...in1}, {...in1} ]
+                    })
+                    wires.push({
+                        dots: [ {...in2}, {...in2} ]
+                    })
+                    wires.push({
+                        dots: [ {...out}, {...out} ]
                     })
                 }
                 else if (line[0] == '153') { // nor2
+                    let in1 = calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let in2 = calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let out = {x:+line[3], y:+line[4]}
                     units.push({
                         type: 'nor2',
                         name: `u${++maxunitno}`,
-                        dots: [
-                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            {x:+line[3], y:+line[4]}
-                        ]
+                        dots: [in1, in2, out]
+                    })
+                    wires.push({
+                        dots: [ {...in1}, {...in1} ]
+                    })
+                    wires.push({
+                        dots: [ {...in2}, {...in2} ]
+                    })
+                    wires.push({
+                        dots: [ {...out}, {...out} ]
                     })
                 }
                 else if (line[0] == '150') { // and2
+                    let in1 = calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let in2 = calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let out = {x:+line[3], y:+line[4]}
                     units.push({
                         type: 'and2',
                         name: `u${++maxunitno}`,
-                        dots: [
-                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            {x:+line[3], y:+line[4]}
-                        ]
+                        dots: [in1, in2, out]
+                    })
+                    wires.push({
+                        dots: [ {...in1}, {...in1} ]
+                    })
+                    wires.push({
+                        dots: [ {...in2}, {...in2} ]
+                    })
+                    wires.push({
+                        dots: [ {...out}, {...out} ]
                     })
                 }
                 else if (line[0] == '152') { // or2
+                    let in1 = calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let in2 = calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let out = {x:+line[3], y:+line[4]}
                     units.push({
                         type: 'or2',
                         name: `u${++maxunitno}`,
-                        dots: [
-                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            {x:+line[3], y:+line[4]}
-                        ]
+                        dots: [in1, in2, out]
+                    })
+                    wires.push({
+                        dots: [ {...in1}, {...in1} ]
+                    })
+                    wires.push({
+                        dots: [ {...in2}, {...in2} ]
+                    })
+                    wires.push({
+                        dots: [ {...out}, {...out} ]
                     })
                 }
                 else if (line[0] == '154') { // xor2
+                    let in1 = calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let in2 = calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]})
+                    let out = {x:+line[3], y:+line[4]}
                     units.push({
                         type: 'xor2',
                         name: `u${++maxunitno}`,
-                        dots: [
-                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
-                            {x:+line[3], y:+line[4]}
-                        ]
+                        dots: [in1, in2, out]
+                    })
+                    wires.push({
+                        dots: [ {...in1}, {...in1} ]
+                    })
+                    wires.push({
+                        dots: [ {...in2}, {...in2} ]
+                    })
+                    wires.push({
+                        dots: [ {...out}, {...out} ]
                     })
                 }
                 else if (!line[0].trim()) {
                     // empty space
                 }
                 else {
-                    throw `cant parse line ${lineno}`
+                    throw `Error: Unknown element at line ${lineno}.`
                 }
 
             })
@@ -421,7 +497,7 @@
             wires.forEach(w => {
                 if (w.dots[0].x < minx) minx = w.dots[0].x
                 if (w.dots[1].x < minx) minx = w.dots[1].x
-                if (w.dots[0].y < minx) miny = w.dots[0].y
+                if (w.dots[0].y < miny) miny = w.dots[0].y
                 if (w.dots[1].y < miny) miny = w.dots[1].y
             })
             units.forEach(u => {
@@ -590,7 +666,14 @@
             }
         }
 
-        
+        function handleinputwire() {
+            if (wires.length) {
+                wires.unshift( wires.pop() )
+            }
+        }
+
+
+
 
         function typedefs_tostring() {
             function isthisunitused(type) {
@@ -636,6 +719,9 @@
                     let inputcentery = (unit.dots[0].y + unit.dots[1].y ) / 2
                     let centerx = (inputcenterx + unit.dots[2].x) / 2
                     let centery = (inputcentery + unit.dots[2].y) / 2
+
+                    // let rotation
+                    // if (/////2)
                     
                     str += `unit<${unit.type}> ${unit.name} = (${unit.dots[0].wire}, ${unit.dots[1].wire}) -> (${unit.dots[2].wire}) ` +
                         `{ _pos: (${centerx},${centery}) };\n`
