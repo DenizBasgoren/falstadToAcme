@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falstad to Acme</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 98%;
+            background: rgb(40, 40, 43)
+        }
+        #output {
+            /* background-color: red; */
+            width: 25%;
+            height: 200px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: small;
+            position: absolute;
+            top: 25%;
+            right: 0;
+            height: 70%;
+            color: palevioletred;
+            padding: 10px;
+            overflow: scroll;
+            border-top: 1px solid gray;
+        }
+        #input::-webkit-scrollbar {
+            display: none;
+        }
+        #output::-webkit-scrollbar {
+            display: none;
+        }
+        
+        #input {
+            width: 23%;
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 25%;
+            padding: 10px;
+            overflow: scroll;
+            white-space: pre;
+        }
+        #falstad {
+            width: 60%;
+            height: 80%;
+            transform: scale(1.25);
+            transform-origin: top left;
+        }
+        #copyfalstad {
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 2;
+        }
+        #copyacme {
+            position: absolute;
+            top: 27%;
+            right: 0;
+            z-index: 2;
+        }
+        .copybtn {
+            color: white;
+            background-color: gray;
+            padding: 10px;
+            border: 5px solid darkgray;
+            cursor: pointer;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .copybtn:active {
+            background-color: rgb(71, 71, 71);
+        }
+
+        #linenumbers {
+            width: 2%;
+            position: absolute;
+            top: 0;
+            right: 23%;
+            height: 25%;
+            z-index: 2;
+            color: white;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: small;
+            box-sizing: border-box;
+            padding: 10px;
+            overflow: hidden;
+            margin: 0;
+        }
+        textarea {
+            all: unset;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: small;
+            color: cyan;
+            box-sizing: border-box;
+        }
+        #shortcuts {
+            all: unset;
+            font-family: 'Courier New', Courier, monospace;
+            color: darkblue;
+            display: block;
+            position: absolute;
+            bottom: 5%;
+            right: 27%;
+            width: 8%;
+            /* background-color: blueviolet; */
+        }
+        #shortcuts td {
+            padding: 10px;
+            margin-right: 20px;
+            margin-left: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="falstad" src="https://falstad.com/circuit/circuitjs.html" frameborder="0"></iframe>
+    <textarea id="input" cols="50" rows="20" title="Falstad input" placeholder="Falstad input (File > Export as text...)"></textarea>
+    <pre id="linenumbers"></pre>
+    <pre id="output" title="Acme output" placeholder="Acme output"></pre>
+    <span id="copyfalstad" class="copybtn">COPY</span>
+    <span id="copyacme" class="copybtn">COPY</span>
+    <table id="shortcuts">
+        <tr>
+            <td>i</td><td>Input</td>
+        </tr>
+        <tr>
+            <td>w</td><td>Wire</td>
+        </tr>
+        <tr>
+            <td>1</td><td>Not</td>
+        </tr>
+        <tr>
+            <td>@</td><td>Nand</td>
+        </tr>
+        <tr>
+            <td>#</td><td>Nor</td>
+        </tr>
+        <tr>
+            <td>2</td><td>And</td>
+        </tr>
+        <tr>
+            <td>3</td><td>Or</td>
+        </tr>
+        <tr>
+            <td>4</td><td>Xor</td>
+        </tr>
+    </table>
+    <script>
+
+        let inpt = document.getElementById('input')
+        let outpt = document.getElementById('output')
+        let copyfalstad = document.getElementById('copyfalstad')
+        let copyacme = document.getElementById('copyacme')
+        let linenumbers = document.getElementById('linenumbers')
+
+        copyfalstad.onclick = () => {
+            navigator.clipboard.writeText(inpt.value)
+            copyfalstad.innerText = 'COPIED'
+            setTimeout(() => {
+                copyfalstad.innerText = 'COPY'
+            }, 500)
+        }
+
+        copyacme.onclick = () => {
+            navigator.clipboard.writeText(outpt.innerText)
+            copyacme.innerText = 'COPIED'
+            setTimeout(() => {
+                copyacme.innerText = 'COPY'
+            }, 500)
+        }
+        
+
+        let maxunitno = -1
+        let units = [
+            // {
+            //   name,
+            //   type,
+            //   dots: [
+            //     {x,y,wire}
+            //   ]
+            // }
+        ]
+
+        let maxwireno = -1
+        let wires = [
+            // {
+            //   name,
+            //   dots: [
+            //     {x,y,unit?}
+            //   ]
+            // }
+        ]
+
+        let typedefs = {
+            not1: `lut<1, 1> not1 = (0b01)
+{
+    _shape: [(2,0),(12,8),(2,15),(2,0);(12,6),(14,8),(12,10)],
+    _input: [(2,8)],
+    _output: [(14,8)]
+};
+
+`,
+            xor2: `lut<2, 1> xor2 = (0b0110)
+{
+    _shape: [(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0);(0,0),(2,0),(4,4),(5,8),(4,12),(2,15),(0,15)],
+    _input: [(2,4),(2,12)],
+    _output: [(14,8)]
+};
+
+`,
+            nor2: `lut<2, 1> nor2 = (0b0001)
+{
+    _shape: [(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0);(14,6),(15,8),(14,10)],
+    _input: [(3,4),(3,12)],
+    _output: [(15,8)]
+};
+
+`,
+            nand2: `lut<2, 1> nand2 = (0b0111)
+{
+    _shape: [(2,0),(8,0),(11,1),(13,3),(14,5),(14,11),(13,13),(11,15),(8,15),(2,15),(2,0);(14,6),(15,8),(14,10)],
+    _input: [(2,4),(2,12)],
+    _output: [(15,8)]
+};
+
+`,
+            and2: `lut<2, 1> and2 = (0b1000)
+{
+    _shape: [(2,0),(8,0),(11,1),(13,3),(14,5),(14,11),(13,13),(11,15),(8,15),(2,15),(2,0)],
+    _input: [(2,4),(2,12)],
+    _output: [(14,8)]
+};
+
+`,
+            or2: `lut<2, 1> or2 = (0b1110)
+{
+    _shape: [(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0)],
+    _input: [(3,4),(3,12)],
+    _output: [(14,8)]
+};
+
+`,
+        }
+
+        window.onload = inpt.onscroll = e => {
+            linenumbers.scrollTop = inpt.scrollTop
+        }
+
+        window.onload = inpt.oninput = e => {
+            
+            try {
+                reset()
+                updatelineno()
+                parse(inpt.value)
+    
+                namewires()
+                assocwirestounits()
+                assocunitstowires()
+                fixorigin()
+                scaledown()
+                
+                outpt.innerText = tostring()
+            }
+            catch(er) {
+                outpt.innerText = er
+            }
+        }
+
+        function reset() {
+            maxunitno = -1
+            units = []
+            maxwireno = -1
+            wires = []
+            inpt.scrollTop = 0
+        }
+
+        function updatelineno() {
+            let nums = ''
+            let max = inpt.value.split('\n').length-1
+            for (let i = 0; i<=max; i++) {
+                nums += `${i}\n`
+            }
+            linenumbers.innerText = nums
+        }
+
+        function parse(v) {
+
+            // falstad: y grows downwards
+            // 2 input elems are represented by 2 dots (input and output)
+            // actual inputs are offset by 16
+
+            // convention
+            // dot1 is always the top input when siding rightways
+            // other directions are as if by rotation
+            // rightward siding: dot1: {x:in.x, y:in.y-16} dot2: {x:in.x, y:in.y+16}
+            // leftward  siding: dot1: {x:in.x, y:in.y+16} dot2: {x:in.x, y:in.y-16}
+            // upward    siding: dot1: {x:in.x-16, y:in.y} dot2: {x:in.x+16, y:in.y}
+            // downward  siding: dot1: {x:in.x+16, y:in.y} dot2: {x:in.x-16, y:in.y}
+
+            function calcdot1(inpt, outpt) {
+                // y grows downwards
+                if (inpt.x == outpt.x) {
+                    if (inpt.y > outpt.y) return {x:inpt.x-16, y:inpt.y} // upward
+                    else                  return {x:inpt.x+16, y:inpt.y} // downward
+                }
+                else {
+                    if (inpt.x > outpt.x) return {x:inpt.x, y:inpt.y+16} // leftward
+                    else                  return {x:inpt.x, y:inpt.y-16} // rightward
+                }
+            }
+
+            function calcdot2(inpt, outpt) {
+                // y grows downwards
+                if (inpt.x == outpt.x) {
+                    if (inpt.y > outpt.y) return {x:inpt.x+16, y:inpt.y} // upward
+                    else                  return {x:inpt.x-16, y:inpt.y} // downward
+                }
+                else {
+                    if (inpt.x > outpt.x) return {x:inpt.x, y:inpt.y-16} // leftward
+                    else                  return {x:inpt.x, y:inpt.y+16} // rightward
+                }
+            }
+
+            v.split('\n').map((line, lineno) => {
+                line = line.split(' ')
+                if (lineno==0) return undefined
+
+                if (line[0] == 'w') {
+                    wires.push({
+                        dots: [
+                            {x:+line[1], y:+line[2]},
+                            {x:+line[3], y:+line[4]},
+                        ]
+                    })
+                }
+                else if (line[0] == 'I') {
+                    // inv 
+                    units.push({
+                        type: 'not1',
+                        name: `u${++maxunitno}`,
+                        dots: [
+                            {x:+line[1], y:+line[2]},
+                            {x:+line[3], y:+line[4]}
+                        ]
+                    })
+                }
+                else if (line[0] == '151') { // nand2
+                    units.push({
+                        type: 'nand2',
+                        name: `u${++maxunitno}`,
+                        dots: [
+                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            {x:+line[3], y:+line[4]}
+                        ]
+                    })
+                }
+                else if (line[0] == '153') { // nor2
+                    units.push({
+                        type: 'nor2',
+                        name: `u${++maxunitno}`,
+                        dots: [
+                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            {x:+line[3], y:+line[4]}
+                        ]
+                    })
+                }
+                else if (line[0] == '150') { // and2
+                    units.push({
+                        type: 'and2',
+                        name: `u${++maxunitno}`,
+                        dots: [
+                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            {x:+line[3], y:+line[4]}
+                        ]
+                    })
+                }
+                else if (line[0] == '152') { // or2
+                    units.push({
+                        type: 'or2',
+                        name: `u${++maxunitno}`,
+                        dots: [
+                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            {x:+line[3], y:+line[4]}
+                        ]
+                    })
+                }
+                else if (line[0] == '154') { // xor2
+                    units.push({
+                        type: 'xor2',
+                        name: `u${++maxunitno}`,
+                        dots: [
+                            calcdot1({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            calcdot2({x:+line[1], y:+line[2]}, {x:+line[3], y:+line[4]}),
+                            {x:+line[3], y:+line[4]}
+                        ]
+                    })
+                }
+                else if (!line[0].trim()) {
+                    // empty space
+                }
+                else {
+                    throw `cant parse line ${lineno}`
+                }
+
+            })
+
+        }
+
+
+        function fixorigin() {
+            // find min
+            let minx = Infinity
+            let miny = Infinity
+            wires.forEach(w => {
+                if (w.dots[0].x < minx) minx = w.dots[0].x
+                if (w.dots[1].x < minx) minx = w.dots[1].x
+                if (w.dots[0].y < minx) miny = w.dots[0].y
+                if (w.dots[1].y < miny) miny = w.dots[1].y
+            })
+            units.forEach(u => {
+                if (u.type == 'not1') {
+                    if (u.dots[0].x < minx) minx = u.dots[0].x
+                    if (u.dots[1].x < minx) minx = u.dots[1].x
+                    if (u.dots[0].y < miny) miny = u.dots[0].y
+                    if (u.dots[1].y < miny) miny = u.dots[1].y
+                }
+                else { // 2 input
+                    if (u.dots[0].x < minx) minx = u.dots[0].x
+                    if (u.dots[1].x < minx) minx = u.dots[1].x
+                    if (u.dots[2].x < minx) minx = u.dots[2].x
+                    if (u.dots[0].y < miny) miny = u.dots[0].y
+                    if (u.dots[1].y < miny) miny = u.dots[1].y
+                    if (u.dots[2].y < miny) miny = u.dots[2].y
+                }
+            })
+
+            // found min
+            let addx = -minx
+            let addy = -miny
+            wires.forEach(w => {
+                w.dots[0].x += addx
+                w.dots[1].x += addx
+                w.dots[0].y += addy
+                w.dots[1].y += addy
+            })
+            units.forEach(u => {
+                if (u.type == 'not1') {
+                    u.dots[0].x += addx
+                    u.dots[1].x += addx
+                    u.dots[0].y += addy
+                    u.dots[1].y += addy
+                }
+                else { // 2 input
+                    u.dots[0].x += addx
+                    u.dots[1].x += addx
+                    u.dots[2].x += addx
+                    u.dots[0].y += addy
+                    u.dots[1].y += addy
+                    u.dots[2].y += addy
+                }
+            })
+        }
+
+        
+        function scaledown() {
+            let scale = 4
+            wires.forEach(w => {
+                w.dots[0].x /= scale
+                w.dots[1].x /= scale
+                w.dots[0].y /= scale
+                w.dots[1].y /= scale
+            })
+            units.forEach(u => {
+                if (u.type == 'not1') {
+                    u.dots[0].x /= scale
+                    u.dots[1].x /= scale
+                    u.dots[0].y /= scale
+                    u.dots[1].y /= scale
+                }
+                else { // 2 input
+                    u.dots[0].x /= scale
+                    u.dots[1].x /= scale
+                    u.dots[2].x /= scale
+                    u.dots[0].y /= scale
+                    u.dots[1].y /= scale
+                    u.dots[2].y /= scale
+                }
+            })
+        }
+
+        function namewires() {
+            function allwiresarenamed() {
+                for (let i = 0; i<wires.length; i++) {
+                    if (!wires[i].name) return false
+                }
+                return true
+            }
+
+            function findfirstunnamed() {
+                for (let i = 0; i<wires.length; i++) {
+                    if (!wires[i].name) return wires[i]
+                }
+            }
+
+            function findall(dot) {
+                let wirearr = []
+                for (let i = 0; i<wires.length; i++) {
+                    if (wires[i].dots[0].x == dot.x &&
+                        wires[i].dots[0].y == dot.y
+                    ) {
+                        wirearr.push(wires[i])
+                    }
+                    else if (wires[i].dots[1].x == dot.x &&
+                             wires[i].dots[1].y == dot.y
+                    ) {
+                        wirearr.push(wires[i])
+                    }
+                }
+                return wirearr
+            }
+
+            function namerecursively(name, wire) {
+                if (wire.name) return
+                wire.name = name
+                let wirearr = findall(wire.dots[0])
+                wirearr.forEach(w => namerecursively(name, w))
+                wirearr = findall(wire.dots[1])
+                wirearr.forEach(w => namerecursively(name, w))
+            }
+
+            while( !allwiresarenamed() ) {
+                let wire = findfirstunnamed()
+                namerecursively(`w${++maxwireno}`, wire)
+            }
+        }
+
+        function assocwirestounits() {
+            function eq(dot1, dot2) {
+                return dot1.x==dot2.x && dot1.y==dot2.y
+            }
+
+            for (let w = 0; w<wires.length; w++) {
+                let wire = wires[w]
+                for (let u = 0; u<units.length; u++) {
+                    let unit = units[u]
+                    for (let d = 0; d<unit.dots.length; d++) {
+                        let dot = unit.dots[d]
+
+                        if ( eq(wire.dots[0], dot) ) {
+                            wire.dots[0].unit = unit.name
+                        }
+                        if ( eq(wire.dots[1], dot) ) {
+                            wire.dots[1].unit = unit.name
+                        }
+                        
+                    }
+                }
+            }
+        }
+
+        function assocunitstowires() {
+            function eq(dot1, dot2) {
+                return dot1.x==dot2.x && dot1.y==dot2.y
+            }
+
+            for (let u = 0; u<units.length; u++) {
+                let unit = units[u]
+                for (let d = 0; d < unit.dots.length; d++) {
+                    let dot = unit.dots[d]
+                    for (let w = 0; w<wires.length; w++) {
+                        let wire = wires[w]
+
+                        if ( eq(wire.dots[0], dot) ) {
+                            dot.wire = wire.name
+                            break
+                        }
+                        if ( eq(wire.dots[1], dot) ) {
+                            dot.wire = wire.name
+                            break
+                        }
+                    }
+                }
+            }
+        }
+
+        
+
+        function typedefs_tostring() {
+            function isthisunitused(type) {
+                for (let u = 0; u<units.length; u++) {
+                    if (units[u].type == type) return true
+                }
+                return false
+            }
+
+            let typedefstr = '';
+
+            // typedefs
+            ['not1', 'and2', 'or2', 'xor2', 'nand2', 'nor2'].forEach(t => {
+                if (isthisunitused(t)) typedefstr += typedefs[t]
+            })
+            return typedefstr
+        }
+
+        function wires_tostring() {
+            let str = ''
+            for (let w = 0; w<=maxwireno; w++) {
+                str += `wire w${w} = 0 { _path: [` + wires.filter((v)=> v.name == `w${w}`).map(w => {
+                    return w.dots.map(d => d.unit || `(${d.x},${d.y})`).join(',')
+                }).join(';') + '] };\n'
+            }
+            return str
+        }
+
+        function units_tostring() {
+            let str = ''
+            for (let u = 0; u<units.length; u++) {
+                let unit = units[u]
+
+                if (unit.type == 'not1') {
+                    let centerx = (unit.dots[0].x + unit.dots[1].x ) / 2
+                    let centery = (unit.dots[0].y + unit.dots[1].y ) / 2
+                    
+                    str += `unit<${unit.type}> ${unit.name} = (${unit.dots[0].wire}) -> (${unit.dots[1].wire}) ` +
+                        `{ _pos: (${centerx},${centery}) };\n`
+                }
+                else { // 2 input
+                    let inputcenterx = (unit.dots[0].x + unit.dots[1].x ) / 2
+                    let inputcentery = (unit.dots[0].y + unit.dots[1].y ) / 2
+                    let centerx = (inputcenterx + unit.dots[2].x) / 2
+                    let centery = (inputcentery + unit.dots[2].y) / 2
+                    
+                    str += `unit<${unit.type}> ${unit.name} = (${unit.dots[0].wire}, ${unit.dots[1].wire}) -> (${unit.dots[2].wire}) ` +
+                        `{ _pos: (${centerx},${centery}) };\n`
+                }
+            }
+            return str
+        }
+
+        function tostring() {
+            return typedefs_tostring() + '\n' + wires_tostring() + '\n' + units_tostring()
+        }
+
+    </script>
+</body>
+</html>
