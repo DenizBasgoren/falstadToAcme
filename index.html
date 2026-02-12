@@ -208,55 +208,203 @@
         ]
 
         let typedefs = {
-            not1: `lut<1, 1> not1 = (0b01)
+            not1r: `lut<1, 1> not1r = (0b01)
 {
-    _shape: [(2,0),(12,8),(2,15),(2,0);(12,6),(14,8),(12,10)],
+    _shape: [(2,8),(6,8);(6,4),(12,8),(6,12),(6,4);(12,8),(13,7),(14,8),(13,9),(12,8);(14,8),(16,8)],
     _input: [(2,8)],
-    _output: [(14,8)]
+    _output: [(16,8)]
 };
 
 `,
-            xor2: `lut<2, 1> xor2 = (0b0110)
+            xor2r: `lut<2, 1> xor2r = (0b0110)
 {
-    _shape: [(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0);(0,0),(2,0),(4,4),(5,8),(4,12),(2,15),(0,15)],
-    _input: [(2,4),(2,12)],
-    _output: [(14,8)]
+    _shape: [(0,4),(2,4);(0,12),(2,12);(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0);(0,15),(2,12),(4,8),(2,4),(0,0);(14,8),(20,8)],
+    _input: [(0,4),(0,12)],
+    _output: [(20,8)]
 };
 
 `,
-            nor2: `lut<2, 1> nor2 = (0b0001)
+            nor2r: `lut<2, 1> nor2r = (0b0001)
 {
-    _shape: [(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0);(14,6),(15,8),(14,10)],
-    _input: [(3,4),(3,12)],
-    _output: [(15,8)]
+    _shape: [(0,4),(3,4);(0,12),(3,12);(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0);(14,8),(15,7),(16,8),(15,9),(14,8);(16,8),(20,8)],
+    _input: [(0,4),(0,12)],
+    _output: [(20,8)]
 };
 
 `,
-            nand2: `lut<2, 1> nand2 = (0b0111)
+            nand2r: `lut<2, 1> nand2r = (0b0111)
 {
-    _shape: [(2,0),(8,0),(11,1),(13,3),(14,5),(14,11),(13,13),(11,15),(8,15),(2,15),(2,0);(14,6),(15,8),(14,10)],
-    _input: [(2,4),(2,12)],
-    _output: [(15,8)]
+    _shape: [(0,4),(2,4);(0,12),(2,12);(2,0),(8,0),(11,1),(13,3),(14,5),(14,11),(13,13),(11,15),(8,15),(2,15),(2,0);(14,8),(15,7),(16,8),(15,9),(14,8);(16,8),(20,8)],
+    _input: [(0,4),(0,12)],
+    _output: [(20,8)]
 };
 
 `,
-            and2: `lut<2, 1> and2 = (0b1000)
+            and2r: `lut<2, 1> and2r = (0b1000)
 {
-    _shape: [(2,0),(8,0),(11,1),(13,3),(14,5),(14,11),(13,13),(11,15),(8,15),(2,15),(2,0)],
-    _input: [(2,4),(2,12)],
-    _output: [(14,8)]
+    _shape: [(0,4),(2,4);(0,12),(2,12);(2,0),(8,0),(11,1),(13,3),(14,5),(14,11),(13,13),(11,15),(8,15),(2,15),(2,0);(14,8),(18,8)],
+    _input: [(0,4),(0,12)],
+    _output: [(18,8)]
 };
 
 `,
-            or2: `lut<2, 1> or2 = (0b1110)
+            or2r: `lut<2, 1> or2r = (0b1110)
 {
-    _shape: [(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0)],
-    _input: [(3,4),(3,12)],
-    _output: [(14,8)]
+    _shape: [(0,4),(3,4);(0,12),(3,12);(1,0),(7,0),(10,1),(12,3),(14,6),(14,10),(12,13),(10,15),(7,15),(1,15),(3,12),(5,8),(3,4),(1,0);(14,8),(18,8)],
+    _input: [(0,4),(0,12)],
+    _output: [(18,8)]
 };
 
 `,
-        }
+        
+            not1l: `lut<1, 1> not1l = (0b01)
+{
+    _shape: [(14,8),(10,8);(10,4),(4,8),(10,12),(10,4);(4,8),(3,7),(2,8),(3,9),(4,8);(2,8),(0,8)],
+    _input: [(14,8)],
+    _output: [(0,8)]
+};
+
+`,
+            xor2l: `lut<2, 1> xor2l = (0b0110)
+{
+    _shape: [(20,4),(18,4);(20,12),(18,12);(19,0),(13,0),(10,1),(8,3),(6,6),(6,10),(8,13),(10,15),(13,15),(19,15),(17,12),(15,8),(17,4),(19,0);(20,15),(18,12),(16,8),(18,4),(20,0);(6,8),(0,8)],
+    _input: [(20,12),(20,4)],
+    _output: [(0,8)]
+};
+
+`,
+            nor2l: `lut<2, 1> nor2l = (0b0001)
+{
+    _shape: [(20,4),(17,4);(20,12),(17,12);(19,0),(13,0),(10,1),(8,3),(6,6),(6,10),(8,13),(10,15),(13,15),(19,15),(17,12),(15,8),(17,4),(19,0);(6,8),(5,7),(4,8),(5,9),(6,8);(4,8),(0,8)],
+    _input: [(20,12),(20,4)],
+    _output: [(0,8)]
+};
+
+`,
+            nand2l: `lut<2, 1> nand2l = (0b0111)
+{
+    _shape: [(20,4),(18,4);(20,12),(18,12);(18,0),(12,0),(9,1),(7,3),(6,5),(6,11),(7,13),(9,15),(12,15),(18,15),(18,0);(6,8),(5,7),(4,8),(5,9),(6,8);(4,8),(0,8)],
+    _input: [(20,12),(20,4)],
+    _output: [(0,8)]
+};
+
+`,
+            and2l: `lut<2, 1> and2l = (0b1000)
+{
+    _shape: [(18,4),(16,4);(18,12),(16,12);(16,0),(10,0),(7,1),(5,3),(4,5),(4,11),(5,13),(7,15),(10,15),(16,15),(16,0);(4,8),(0,8)],
+    _input: [(18,12),(18,4)],
+    _output: [(0,8)]
+};
+
+`,
+            or2l: `lut<2, 1> or2l = (0b1110)
+{
+    _shape: [(18,4),(15,4);(18,12),(15,12);(17,0),(11,0),(8,1),(6,3),(4,6),(4,10),(6,13),(8,15),(11,15),(17,15),(15,12),(13,8),(15,4),(17,0);(4,8),(0,8)],
+    _input: [(18,12),(18,4)],
+    _output: [(0,8)]
+};
+
+`,
+
+
+            not1u: `lut<1, 1> not1u = (0b01)
+{
+    _shape: [(8,14),(8,10);(4,10),(8,4),(12,10),(4,10);(8,4),(7,3),(8,2),(9,3),(8,4);(8,2),(8,0)],
+    _input: [(8,14)],
+    _output: [(8,0)]
+};
+
+`,
+            xor2u: `lut<2, 1> xor2u = (0b0110)
+{
+    _shape: [(4,20),(4,18);(12,20),(12,18);(0,19),(0,13),(1,10),(3,8),(6,6),(10,6),(13,8),(15,10),(15,13),(15,19),(12,17),(8,15),(4,17),(0,19);(15,20),(12,18),(8,16),(4,18),(0,20);(8,6),(8,0)],
+    _input: [(4,20),(12,20)],
+    _output: [(8,0)]
+};
+
+`,
+            nor2u: `lut<2, 1> nor2u = (0b0001)
+{
+    _shape: [(4,20),(4,17);(12,20),(12,17);(0,19),(0,13),(1,10),(3,8),(6,6),(10,6),(13,8),(15,10),(15,13),(15,19),(12,17),(8,15),(4,17),(0,19);(8,6),(7,5),(8,4),(9,5),(8,6);(8,4),(8,0)],
+    _input: [(4,20),(12,20)],
+    _output: [(8,0)]
+};
+
+`,
+            nand2u: `lut<2, 1> nand2u = (0b0111)
+{
+    _shape: [(4,20),(4,18);(12,20),(12,18);(0,18),(0,12),(1,9),(3,7),(5,6),(11,6),(13,7),(15,9),(15,12),(15,18),(0,18);(8,6),(7,5),(8,4),(9,5),(8,6);(8,4),(8,0)],
+    _input: [(4,20),(12,20)],
+    _output: [(8,0)]
+};
+
+`,
+            and2u: `lut<2, 1> and2u = (0b1000)
+{
+    _shape: [(4,18),(4,16);(12,18),(12,16);(0,16),(0,10),(1,7),(3,5),(5,4),(11,4),(13,5),(15,7),(15,10),(15,16),(0,16);(8,4),(8,0)],
+    _input: [(4,18),(12,18)],
+    _output: [(8,0)]
+};
+
+`,
+            or2u: `lut<2, 1> or2u = (0b1110)
+{
+    _shape: [(4,18),(4,15);(12,18),(12,15);(0,17),(0,11),(1,8),(3,6),(6,4),(10,4),(13,6),(15,8),(15,11),(15,17),(12,15),(8,13),(4,15),(0,17);(8,4),(8,0)],
+    _input: [(4,18),(12,18)],
+    _output: [(8,0)]
+};
+
+`,
+
+            not1d: `lut<1, 1> not1d = (0b01)
+{
+    _shape: [(8,0),(8,4);(4,4),(8,10),(12,4),(4,4);(8,10),(7,11),(8,12),(9,11),(8,10);(8,12),(8,14)],
+    _input: [(8,0)],
+    _output: [(8,14)]
+};
+
+`,
+            xor2d: `lut<2, 1> xor2d = (0b0110)
+{
+    _shape: [(4,0),(4,2);(12,0),(12,2);(0,1),(0,7),(1,10),(3,12),(6,14),(10,14),(13,12),(15,10),(15,7),(15,1),(12,3),(8,5),(4,3),(0,1);(15,0),(12,2),(8,4),(4,2),(0,0);(8,14),(8,20)],
+    _input: [(12,0),(4,0)],
+    _output: [(8,20)]
+};
+
+`,
+            nor2d: `lut<2, 1> nor2d = (0b0001)
+{
+    _shape: [(4,0),(4,3);(12,0),(12,3);(0,1),(0,7),(1,10),(3,12),(6,14),(10,14),(13,12),(15,10),(15,7),(15,1),(12,3),(8,5),(4,3),(0,1);(8,14),(7,15),(8,16),(9,15),(8,14);(8,16),(8,20)],
+    _input: [(12,0),(4,0)],
+    _output: [(8,20)]
+};
+
+`,
+            nand2d: `lut<2, 1> nand2d = (0b0111)
+{
+    _shape: [(4,0),(4,2);(12,0),(12,2);(0,2),(0,8),(1,11),(3,13),(5,14),(11,14),(13,13),(15,11),(15,8),(15,2),(0,2);(8,14),(7,15),(8,16),(9,15),(8,14);(8,16),(8,20)],
+    _input: [(12,0),(4,0)],
+    _output: [(8,20)]
+};
+
+`,
+            and2d: `lut<2, 1> and2d = (0b1000)
+{
+    _shape: [(4,0),(4,2);(12,0),(12,2);(0,2),(0,8),(1,11),(3,13),(5,14),(11,14),(13,13),(15,11),(15,8),(15,2),(0,2);(8,14),(8,18)],
+    _input: [(12,0),(4,0)],
+    _output: [(8,18)]
+};
+
+`,
+            or2d: `lut<2, 1> or2d = (0b1110)
+{
+    _shape: [(4,0),(4,3);(12,0),(12,3);(0,1),(0,7),(1,10),(3,12),(6,14),(10,14),(13,12),(15,10),(15,7),(15,1),(12,3),(8,5),(4,3),(0,1);(8,14),(8,18)],
+    _input: [(12,0),(4,0)],
+    _output: [(8,18)]
+};
+
+`,
+}
 
         window.onload = inpt.onscroll = e => {
             linenumbers.scrollTop = inpt.scrollTop
@@ -283,11 +431,12 @@
                 reset()
                 updatelineno()
                 parse(inpt.value)
-    
+                assertnodirectconnections()
                 handleinputwire()
                 namewires()
                 assocwirestounits()
                 assocunitstowires()
+                assertallinputsunique()
                 fixorigin()
                 scaledown()
                 
@@ -331,6 +480,42 @@
             // upward    siding: dot1: {x:in.x-16, y:in.y} dot2: {x:in.x+16, y:in.y}
             // downward  siding: dot1: {x:in.x+16, y:in.y} dot2: {x:in.x-16, y:in.y}
 
+            const UPWARD=0, DOWNWARD=1, LEFTWARD=2, RIGHTWARD=3
+
+            function calcdir1leg(inpt, outpt) {
+                // y grows downwards
+                if (inpt.x == outpt.x) {
+                    if (inpt.y > outpt.y) return UPWARD
+                    else                  return DOWNWARD
+                }
+                else {
+                    if (inpt.x > outpt.x) return LEFTWARD
+                    else                  return RIGHTWARD
+                }
+            }
+
+            function calcmiddleofinputdot(inpt1, inpt2) {
+                return {
+                    x: (inpt1.x + inpt2.x ) / 2,
+                    y: (inpt1.y + inpt2.y ) / 2
+                }
+            }
+            function calcdir2leg(inpt1, inpt2, outpt) {
+                let inpt = calcmiddleofinputdot(inpt1, inpt2)
+                return calcdir1leg(inpt, outpt)
+            }
+
+            function calccenter1leg(inpt, outpt) {
+                return {
+                    x: (inpt.x + outpt.x ) / 2,
+                    y: (inpt.y + outpt.y ) / 2
+                }
+            }
+
+            function calccenter2leg(inpt1, inpt2, outpt) {
+                return calccenter1leg( calcmiddleofinputdot(inpt1, inpt2), outpt)
+            }
+
             function calcdot1(inpt, outpt) {
                 // y grows downwards
                 if (inpt.x == outpt.x) {
@@ -355,6 +540,24 @@
                 }
             }
 
+            function calcorigin1leg(inpt, outpt) {
+                let center = calccenter1leg(inpt, outpt)
+                return {x:center.x-32, y:center.y-32}
+            }
+
+            function calcorigin2leg(inpt1, inpt2, outpt) {
+                return calcorigin1leg( calcmiddleofinputdot(inpt1, inpt2), outpt)
+            }
+
+            // clockwise rotation in degrees
+            function todegrees(dir) {
+                if (dir == UPWARD)    return 270
+                if (dir == DOWNWARD)  return 90
+                if (dir == LEFTWARD)  return 180
+                if (dir == RIGHTWARD) return 0
+            }
+
+
             v.split('\n').map((line, lineno) => {
                 line = line.trim().split(' ')
                 if (lineno==0) return undefined
@@ -371,10 +574,13 @@
                     // inv 
                     let in1 = {x:+line[1], y:+line[2]}
                     let out = {x:+line[3], y:+line[4]}
+
                     units.push({
                         type: 'not1',
                         name: `u${++maxunitno}`,
-                        dots: [in1, out]
+                        dots: [in1, out],
+                        pos: calcorigin1leg(in1, out),
+                        rotation: todegrees(calcdir1leg(in1, out))
                     })
                     wires.push({
                         dots: [ {...in1}, {...in1} ]
@@ -390,7 +596,9 @@
                     units.push({
                         type: 'nand2',
                         name: `u${++maxunitno}`,
-                        dots: [in1, in2, out]
+                        dots: [in1, in2, out],
+                        pos: calcorigin2leg(in1, in2, out),
+                        rotation: todegrees(calcdir2leg(in1, in2, out))
                     })
                     wires.push({
                         dots: [ {...in1}, {...in1} ]
@@ -409,7 +617,9 @@
                     units.push({
                         type: 'nor2',
                         name: `u${++maxunitno}`,
-                        dots: [in1, in2, out]
+                        dots: [in1, in2, out],
+                        pos: calcorigin2leg(in1, in2, out),
+                        rotation: todegrees(calcdir2leg(in1, in2, out))
                     })
                     wires.push({
                         dots: [ {...in1}, {...in1} ]
@@ -428,7 +638,9 @@
                     units.push({
                         type: 'and2',
                         name: `u${++maxunitno}`,
-                        dots: [in1, in2, out]
+                        dots: [in1, in2, out],
+                        pos: calcorigin2leg(in1, in2, out),
+                        rotation: todegrees(calcdir2leg(in1, in2, out))
                     })
                     wires.push({
                         dots: [ {...in1}, {...in1} ]
@@ -447,7 +659,9 @@
                     units.push({
                         type: 'or2',
                         name: `u${++maxunitno}`,
-                        dots: [in1, in2, out]
+                        dots: [in1, in2, out],
+                        pos: calcorigin2leg(in1, in2, out),
+                        rotation: todegrees(calcdir2leg(in1, in2, out))
                     })
                     wires.push({
                         dots: [ {...in1}, {...in1} ]
@@ -466,7 +680,9 @@
                     units.push({
                         type: 'xor2',
                         name: `u${++maxunitno}`,
-                        dots: [in1, in2, out]
+                        dots: [in1, in2, out],
+                        pos: calcorigin2leg(in1, in2, out),
+                        rotation: todegrees(calcdir2leg(in1, in2, out))
                     })
                     wires.push({
                         dots: [ {...in1}, {...in1} ]
@@ -489,6 +705,42 @@
 
         }
 
+        function assertnodirectconnections() {
+
+            function eq(dot1, dot2) {
+                return dot1.x==dot2.x && dot1.y==dot2.y
+            }
+
+            let dots = []
+            for (let u = 0; u < units.length; u++) {
+                let unit = units[u]
+                for (let d = 0; d < unit.dots.length; d++) {
+                    let dot = unit.dots[d]
+                    dots.push( dot )
+                }
+            }
+
+            for (let i = 0; i<dots.length; i++) {
+                for (let j = i+1; j<dots.length; j++) {
+                    if ( eq(dots[i], dots[j]) ) {
+                        throw `Error: Can't connect two elements directly, without wires inbetween.`
+                    }
+                }
+            }
+        }
+
+        function assertallinputsunique() {
+            for (let u = 0; u<units.length; u++) {
+                let dots = units[u].dots
+                let usednames = {}
+                dots.forEach(dot => {
+                    if ( dot.wire in usednames ) {
+                        throw `Error: Can't connect same wire to multiple inputs of an element.`
+                    }
+                    usednames[dot.wire] = true
+                })
+            }
+        }
 
         function fixorigin() {
             // find min
@@ -515,6 +767,9 @@
                     if (u.dots[1].y < miny) miny = u.dots[1].y
                     if (u.dots[2].y < miny) miny = u.dots[2].y
                 }
+                if (u.pos.x < minx) minx = u.pos.x
+                if (u.pos.y < miny) miny = u.pos.y
+                
             })
 
             // found min
@@ -541,33 +796,38 @@
                     u.dots[1].y += addy
                     u.dots[2].y += addy
                 }
+                u.pos.x += addx
+                u.pos.y += addy
             })
         }
 
         
         function scaledown() {
-            let scale = 4
+            scaledown.scale = 4
+
             wires.forEach(w => {
-                w.dots[0].x /= scale
-                w.dots[1].x /= scale
-                w.dots[0].y /= scale
-                w.dots[1].y /= scale
+                w.dots[0].x /= scaledown.scale
+                w.dots[1].x /= scaledown.scale
+                w.dots[0].y /= scaledown.scale
+                w.dots[1].y /= scaledown.scale
             })
             units.forEach(u => {
                 if (u.type == 'not1') {
-                    u.dots[0].x /= scale
-                    u.dots[1].x /= scale
-                    u.dots[0].y /= scale
-                    u.dots[1].y /= scale
+                    u.dots[0].x /= scaledown.scale
+                    u.dots[1].x /= scaledown.scale
+                    u.dots[0].y /= scaledown.scale
+                    u.dots[1].y /= scaledown.scale
                 }
                 else { // 2 input
-                    u.dots[0].x /= scale
-                    u.dots[1].x /= scale
-                    u.dots[2].x /= scale
-                    u.dots[0].y /= scale
-                    u.dots[1].y /= scale
-                    u.dots[2].y /= scale
+                    u.dots[0].x /= scaledown.scale
+                    u.dots[1].x /= scaledown.scale
+                    u.dots[2].x /= scaledown.scale
+                    u.dots[0].y /= scaledown.scale
+                    u.dots[1].y /= scaledown.scale
+                    u.dots[2].y /= scaledown.scale
                 }
+                u.pos.x /= scaledown.scale
+                u.pos.y /= scaledown.scale
             })
         }
 
@@ -676,19 +936,26 @@
 
 
         function typedefs_tostring() {
-            function isthisunitused(type) {
-                for (let u = 0; u<units.length; u++) {
-                    if (units[u].type == type) return true
-                }
-                return false
+            function gettypewithsuffix(unit) {
+                let suffix = '?'
+                if (unit.rotation == 0) suffix = 'r'
+                if (unit.rotation == 90) suffix = 'd'
+                if (unit.rotation == 180) suffix = 'l'
+                if (unit.rotation == 270) suffix = 'u'
+                return `${unit.type}${suffix}`
             }
 
             let typedefstr = '';
+            let usedtypes = {}
 
-            // typedefs
-            ['not1', 'and2', 'or2', 'xor2', 'nand2', 'nor2'].forEach(t => {
-                if (isthisunitused(t)) typedefstr += typedefs[t]
+            units.forEach(u => {
+                let ty = gettypewithsuffix(u)
+                if (!(ty in usedtypes)) {
+                    usedtypes[ty] = true
+                    typedefstr += typedefs[ty]
+                }
             })
+
             return typedefstr
         }
 
@@ -703,28 +970,25 @@
         }
 
         function units_tostring() {
+            function rotationtosuffix(rot) {
+                if (rot == 0) return 'r'
+                if (rot == 90) return 'd'
+                if (rot == 180) return 'l'
+                if (rot == 270) return 'u'
+            }
+
             let str = ''
             for (let u = 0; u<units.length; u++) {
                 let unit = units[u]
+                let suffix = rotationtosuffix(unit.rotation)
 
                 if (unit.type == 'not1') {
-                    let centerx = (unit.dots[0].x + unit.dots[1].x ) / 2
-                    let centery = (unit.dots[0].y + unit.dots[1].y ) / 2
-                    
-                    str += `unit<${unit.type}> ${unit.name} = (${unit.dots[0].wire}) -> (${unit.dots[1].wire}) ` +
-                        `{ _pos: (${centerx},${centery}) };\n`
+                    str += `unit<${unit.type}${suffix}> ${unit.name} = (${unit.dots[0].wire}) -> (${unit.dots[1].wire}) ` +
+                        `{ _pos: (${unit.pos.x},${unit.pos.y}), _rotation: ${unit.rotation} };\n`
                 }
                 else { // 2 input
-                    let inputcenterx = (unit.dots[0].x + unit.dots[1].x ) / 2
-                    let inputcentery = (unit.dots[0].y + unit.dots[1].y ) / 2
-                    let centerx = (inputcenterx + unit.dots[2].x) / 2
-                    let centery = (inputcentery + unit.dots[2].y) / 2
-
-                    // let rotation
-                    // if (/////2)
-                    
-                    str += `unit<${unit.type}> ${unit.name} = (${unit.dots[0].wire}, ${unit.dots[1].wire}) -> (${unit.dots[2].wire}) ` +
-                        `{ _pos: (${centerx},${centery}) };\n`
+                    str += `unit<${unit.type}${suffix}> ${unit.name} = (${unit.dots[0].wire}, ${unit.dots[1].wire}) -> (${unit.dots[2].wire}) ` +
+                        `{ _pos: (${unit.pos.x},${unit.pos.y}), _rotation: ${unit.rotation} };\n`
                 }
             }
             return str
